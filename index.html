@@ -3,65 +3,89 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لعبة صيد الفايروسات 👾</title>
+    <title>تحدي دكتورة فاتي 👾🔥</title>
     <style>
         body {
-            margin: 0; background: #0f0f1b; color: white;
-            font-family: Arial, sans-serif; overflow: hidden; text-align: center;
-        }
-        #game-container { width: 100vw; height: 100vh; position: relative; }
-        .virus {
-            font-size: 50px; position: absolute; cursor: pointer;
-            user-select: none; transition: transform 0.1s;
+            margin: 0; background: radial-gradient(circle, #1a1a2e, #0f0f1b);
+            color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden; text-align: center;
         }
         .score-board {
             position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-            font-size: 30px; background: rgba(255,255,255,0.1);
-            padding: 10px 30px; border-radius: 50px; border: 2px solid #00ffff;
+            font-size: 35px; background: rgba(0, 255, 255, 0.2);
+            padding: 15px 40px; border-radius: 50px; border: 3px solid #00ffff;
+            box-shadow: 0 0 20px #00ffff; z-index: 100;
+        }
+        #game-container { width: 100vw; height: 100vh; position: relative; }
+        .virus {
+            font-size: 60px; position: absolute; cursor: pointer;
+            user-select: none; filter: drop-shadow(0 0 10px white);
+            transition: transform 0.1s; animation: pop 0.3s ease-out;
+        }
+        @keyframes pop { 0% { scale: 0; } 100% { scale: 1; } }
+        /* حركة هزة الشاشة */
+        .shake { animation: shake 0.2s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
         }
     </style>
 </head>
-<body>
+<body id="body">
 
     <div class="score-board">النقاط: <span id="score">0</span></div>
     <div id="game-container"></div>
 
     <script>
         let score = 0;
+        let speed = 1000; // السرعة تبدأ بـ ثانية واحدة
         const container = document.getElementById('game-container');
         const scoreDisplay = document.getElementById('score');
+        const body = document.getElementById('body');
 
         function createVirus() {
             const virus = document.createElement('div');
             virus.className = 'virus';
-            virus.innerHTML = '👾'; // تكدرين تغيرينه لـ 🦠 أو 👻
+            // نغير الإيموجي عشوائياً بين الفايروس والوحش
+            const icons = ['👾', '🦠', '👻', '👽'];
+            virus.innerHTML = icons[Math.floor(Math.random() * icons.length)];
             
-            // أماكن عشوائية
-            const x = Math.random() * (window.innerWidth - 60);
-            const y = Math.random() * (window.innerHeight - 60);
+            const x = Math.random() * (window.innerWidth - 80);
+            const y = Math.random() * (window.innerHeight - 80);
             
             virus.style.left = x + 'px';
             virus.style.top = y + 'px';
 
-            // عند الضغط على الفايروس
             virus.onclick = () => {
                 score++;
                 scoreDisplay.innerText = score;
-                virus.innerHTML = '💥'; // تأثير الانفجار
+                virus.innerHTML = '💥';
+                
+                // إضافة هزة للشاشة من تصيدين واحد
+                body.classList.add('shake');
+                setTimeout(() => body.classList.remove('shake'), 200);
+
                 setTimeout(() => virus.remove(), 200);
+                
+                // كل ما تزيد النقاط.. تزيد السرعة!
+                if (speed > 400) speed -= 20; 
             };
 
             container.appendChild(virus);
-
-            // يختفي الفايروس بعد ثانية إذا ما انصاد
-            setTimeout(() => {
-                if (virus.parentNode) virus.remove();
-            }, 1000);
+            setTimeout(() => { if (virus.parentNode) virus.remove(); }, speed);
         }
 
-        // إنشاء فايروس جديد كل ثانية
-        setInterval(createVirus, 800);
+        // دالة لتشغيل اللعبة بشكل مستمر وبسرعة متغيرة
+        function gameLoop() {
+            createVirus();
+            setTimeout(gameLoop, speed);
+        }
+
+        gameLoop();
     </script>
 </body>
 </html>
+
 
