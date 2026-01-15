@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة صيد الفايروسات 👾</title>
+    <style>
+        body {
+            margin: 0; background: #0f0f1b; color: white;
+            font-family: Arial, sans-serif; overflow: hidden; text-align: center;
+        }
+        #game-container { width: 100vw; height: 100vh; position: relative; }
+        .virus {
+            font-size: 50px; position: absolute; cursor: pointer;
+            user-select: none; transition: transform 0.1s;
+        }
+        .score-board {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            font-size: 30px; background: rgba(255,255,255,0.1);
+            padding: 10px 30px; border-radius: 50px; border: 2px solid #00ffff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="score-board">النقاط: <span id="score">0</span></div>
+    <div id="game-container"></div>
+
+    <script>
+        let score = 0;
+        const container = document.getElementById('game-container');
+        const scoreDisplay = document.getElementById('score');
+
+        function createVirus() {
+            const virus = document.createElement('div');
+            virus.className = 'virus';
+            virus.innerHTML = '👾'; // تكدرين تغيرينه لـ 🦠 أو 👻
+            
+            // أماكن عشوائية
+            const x = Math.random() * (window.innerWidth - 60);
+            const y = Math.random() * (window.innerHeight - 60);
+            
+            virus.style.left = x + 'px';
+            virus.style.top = y + 'px';
+
+            // عند الضغط على الفايروس
+            virus.onclick = () => {
+                score++;
+                scoreDisplay.innerText = score;
+                virus.innerHTML = '💥'; // تأثير الانفجار
+                setTimeout(() => virus.remove(), 200);
+            };
+
+            container.appendChild(virus);
+
+            // يختفي الفايروس بعد ثانية إذا ما انصاد
+            setTimeout(() => {
+                if (virus.parentNode) virus.remove();
+            }, 1000);
+        }
+
+        // إنشاء فايروس جديد كل ثانية
+        setInterval(createVirus, 800);
+    </script>
+</body>
+</html>
+
